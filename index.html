@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusFlow — Mathematics in Action</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">C<span>·</span></div><div><b>campusflow</b><small>MATH INTELLIGENCE</small></div></div>
+  <div class="workspace-label">WORKSPACE</div>
+  <nav id="nav">
+    <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
+    <button class="nav-item" data-page="students"><span>♙</span> Students</button>
+    <button class="nav-item" data-page="events"><span>▦</span> Events</button>
+    <div class="nav-caption">MATHEMATICAL TOOLS</div>
+    <button class="nav-item" data-page="combinations"><span>⠿</span> Team combinations</button>
+    <button class="nav-item" data-page="overlap"><span>◉</span> Event overlap</button>
+    <button class="nav-item" data-page="resources"><span>▤</span> Resource allocation</button>
+    <button class="nav-item" data-page="conflicts"><span>⌘</span> Conflict analyzer</button>
+    <button class="nav-item" data-page="scheduler"><span>◷</span> Smart scheduler</button>
+    <button class="nav-item" data-page="matching"><span>⇄</span> Room matching</button>
+    <button class="nav-item" data-page="modular"><span>％</span> Modular lab</button>
+    <button class="nav-item" data-page="logic"><span>∧</span> Logic validator</button>
+    <button class="nav-item" data-page="reports"><span>▥</span> Reports</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="status-dot"></div><div><b>Secure workspace</b><small>Server-managed campus data</small></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">VIT PUNE · MM0705</div><div class="top-title" id="pageTitle">Overview</div></div><div class="top-actions"><span class="live-pill"><i></i> SYSTEM READY</span><span id="userBadge" class="user-badge"></span><button class="icon-btn" id="themeBtn" title="Toggle theme">☼</button><button class="btn small secondary" id="logoutBtn">Sign out</button></div></header>
+<div class="content" id="content"></div>
+<footer> CAMPUSFLOW <span>•</span> DISCRETE MATHEMATICS IN ACTION <span class="footer-right">GROUP 10 · ACADEMIC YEAR 2026–27</span></footer>
+</main></div>
+<div class="toast" id="toast"></div>
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="brand auth-brand"><div class="brand-mark">C<span>·</span></div><div><b>campusflow</b><small>MATH INTELLIGENCE</small></div></div>
+    <div class="kicker">CAMPUSFLOW / SECURE ACCESS</div>
+    <h1 id="authTitle">Welcome back</h1>
+    <p class="auth-copy" id="authCopy">Sign in to access your campus workspace.</p>
+    <form id="loginForm">
+      <label class="auth-label" for="loginEmail">EMAIL ADDRESS</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com">
+      <label class="auth-label" for="loginPassword">PASSWORD</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+      <button class="btn auth-submit" type="submit">Sign in →</button>
+    </form>
+    <form id="registerForm" hidden>
+      <label class="auth-label" for="registerName">FULL NAME</label><input id="registerName" autocomplete="name" required minlength="2" placeholder="Your full name">
+      <label class="auth-label" for="registerEmail">EMAIL ADDRESS</label><input id="registerEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label class="auth-label" for="registerPassword">PASSWORD (MINIMUM 10 CHARACTERS)</label><input id="registerPassword" type="password" autocomplete="new-password" required minlength="10" placeholder="Create a strong password">
+      <button class="btn auth-submit" type="submit">Create student account →</button>
+    </form>
+    <p class="auth-error" id="authError" role="alert"></p>
+    <button class="auth-switch" id="authSwitch" type="button">New student? Create an account</button>
+    <div class="auth-note">Demo access details are documented in the project README.</div>
+  </div>
+</div>
+<script src="js/app.js"></script>
+</body></html>
