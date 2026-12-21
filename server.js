@@ -12,6 +12,9 @@ const PORT = Number(process.env.PORT || 3000);
 const SESSION_TTL = 8 * 60 * 60 * 1000;
 const sessions = new Map();
 const loginAttempts = new Map();
+const LOGIN_MAX_ATTEMPTS = 8;
+const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const LOGIN_LOCK_MS = 2 * 60 * 1000;
 
 const seed = () => ({
   students: Array.from({ length: 30 }, (_, i) => ({ id: 'S' + String(i + 1).padStart(3, '0'), name: ['Aarav Shah','Anaya Patil','Ishaan Rao','Diya Kulkarni','Kabir Joshi','Myra Desai','Reyansh More','Sara Khan','Vivaan Mehta','Aditi Pawar'][i % 10] + (i > 9 ? ' ' + i : ''), email: `student${i + 1}@vit.edu` })),
@@ -83,12 +86,27 @@ const server = http.createServer(async (req,res)=>{
     if (req.method === 'OPTIONS') return send(res,204,{});
     try {
       if (req.method === 'POST' && pathname === '/api/auth/login') {
-        const ip=req.socket.remoteAddress||'unknown', attempts=loginAttempts.get(ip)||{count:0,until:0};
-        if (attempts.until>Date.now() && attempts.count>=8) return send(res,429,{error:'Too many attempts. Try again later.'});
-        const body=await readBody(req), email=String(body.email||'').trim().toLowerCase(), user=store.users.find(u=>u.email===email);
-        if (!user || !verify(String(body.password||''),user.password)) { attempts.count++; if(attempts.count>=8)attempts.until=Date.now()+10*60*1000; loginAttempts.set(ip,attempts); return send(res,401,{error:'Invalid email or password.'}); }
-        loginAttempts.delete(ip); const sid=crypto.randomBytes(32).toString('hex'); sessions.set(sid,{userId:user.id,expires:Date.now()+SESSION_TTL});
-        return send(res,200,{user:safeUser(user)},{'Set-Cookie':`cf_session=${encodeURIComponent(sid)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL/1000}${process.env.NODE_ENV==='production'?'; Secure':''}`});
+        const body=await readBody(req), email=String(body.email||'').trim().toLowerCase();
+        const ip=req.socket.remoteAddress||'unknown';
+        // Track attempts per IP + account so one user's mistakes do not lock
+        // every account on the same campus/network. Expired windows reset cleanly.
+        const attemptKey=`${ip}:${email}`;
+        let attempts=loginAttempts.get(attemptKey)||{count:0,windowStart:Date.now(),until:0};
+        const now=Date.now();
+        if (now-attempts.windowStart>=LOGIN_WINDOW_MS) attempts={count:0,windowStart:now,until:0};
+        if (attempts.until>now) {
+          const retryAfter=Math.ceil((attempts.until-now)/1000);
+          return send(res,429,{error:`Too many attempts. Please wait ${retryAfter} seconds and try again.`,retryAfter},{'Retry-After':String(retryAfter)});
+        }
+        const user=store.users.find(u=>u.email===email);
+        if (!user || !user.password || typeof user.password.salt !== 'string' || typeof user.password.hash !== 'string' || !verify(String(body.password||''),user.password)) {
+          attempts.count++;
+          if(attempts.count>=LOGIN_MAX_ATTEMPTS) attempts.until=now+LOGIN_LOCK_MS;
+          loginAttempts.set(attemptKey,attempts);
+          return send(res,401,{error:'Invalid email or password.'});
+        }
+        loginAttempts.delete(attemptKey); const sid=crypto.randomBytes(32).toString('hex'); sessions.set(sid,{userId:user.id,expires:Date.now()+SESSION_TTL});
+        return send(res,200,{user:safeUser(user)},{'Set-Cookie':`cf_session=${encodeURIComponent(sid)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_TTL/1000}${process.env.NODE_ENV==='production'?'; Secure':''}`});
       }
       if (req.method === 'POST' && pathname === '/api/auth/register') {
         const b=await readBody(req), name=String(b.name||'').trim(),email=String(b.email||'').trim().toLowerCase(),password=String(b.password||'');
@@ -99,7 +117,7 @@ const server = http.createServer(async (req,res)=>{
         const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:u.id,expires:Date.now()+SESSION_TTL});
         return send(res,201,{user:safeUser(u)},{'Set-Cookie':`cf_session=${encodeURIComponent(sid)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL/1000}${process.env.NODE_ENV==='production'?'; Secure':''}`});
       }
-      if (req.method === 'POST' && pathname === '/api/auth/logout') { const sid=cookie(req).cf_session;if(sid)sessions.delete(sid);return send(res,200,{ok:true},{'Set-Cookie':'cf_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'}); }
+      if (req.method === 'POST' && pathname === '/api/auth/logout') { const sid=cookie(req).cf_session;if(sid)sessions.delete(sid);return send(res,200,{ok:true},{'Set-Cookie':'cf_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'}); }
       const user=currentUser(req);
       if (req.method==='GET' && pathname==='/api/auth/me') return user?send(res,200,{user:safeUser(user)}):send(res,401,{error:'Authentication required.'});
       if (!user) return send(res,401,{error:'Please sign in to continue.'});

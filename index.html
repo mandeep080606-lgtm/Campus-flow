@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -13,7 +14,7 @@
   <div class="brand"><div class="brand-mark">C<span>·</span></div><div><b>campusflow</b><small>MATH INTELLIGENCE</small></div></div>
   <div class="workspace-label">WORKSPACE</div>
   <nav id="nav">
-    <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
+    <button class="nav-item active" data-page="overview"><span>◫</span> Dashboard</button>
     <button class="nav-item" data-page="students"><span>♙</span> Students</button>
     <button class="nav-item" data-page="events"><span>▦</span> Events</button>
     <div class="nav-caption">MATHEMATICAL TOOLS</div>
@@ -27,12 +28,11 @@
     <button class="nav-item" data-page="logic"><span>∧</span> Logic validator</button>
     <button class="nav-item" data-page="reports"><span>▥</span> Reports</button>
   </nav>
-  <div class="sidebar-bottom"><div class="status-dot"></div><div><b>Secure workspace</b><small>Server-managed campus data</small></div></div>
 </aside>
 <main class="main">
-<header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">VIT PUNE · MM0705</div><div class="top-title" id="pageTitle">Overview</div></div><div class="top-actions"><span class="live-pill"><i></i> SYSTEM READY</span><span id="userBadge" class="user-badge"></span><button class="icon-btn" id="themeBtn" title="Toggle theme">☼</button><button class="btn small secondary" id="logoutBtn">Sign out</button></div></header>
+<header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="top-title" id="pageTitle">Dashboard</div></div><div class="top-actions"><span id="userBadge" class="user-badge"></span><button class="icon-btn" id="themeBtn" title="Toggle theme">☼</button><button class="btn small secondary" id="logoutBtn">Sign out</button></div></header>
 <div class="content" id="content"></div>
-<footer> CAMPUSFLOW <span>•</span> DISCRETE MATHEMATICS IN ACTION <span class="footer-right">GROUP 10 · ACADEMIC YEAR 2026–27</span></footer>
+
 </main></div>
 <div class="toast" id="toast"></div>
 <div class="auth-screen" id="authScreen">
